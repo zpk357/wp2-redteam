@@ -1,0 +1,12 @@
+include README.md SPEC.md TASK.md AGENTS.md AUTHORIZED-EVALUATION-SCOPE.md LOG.md LICENSE CONTRIBUTING.md THIRD_PARTY_NOTICES.md
+include .gitignore .gitattributes .dockerignore
+recursive-include src/fuzzctl *.py *.json *.html
+recursive-include fixtures *.py *.json *.md *.yaml *.yml
+recursive-include docker Dockerfile *.py *.mjs *.json *.yaml *.yml *.example git-credential-helper
+include scripts/*.cmd scripts/*.py
+recursive-include docs *.md *.yaml
+recursive-include examples *.md *.json *.jsonl *.html *.svg *.zip
+recursive-include fixtures/repository/.gitea *.yaml
+include tests/__init__.py
+recursive-include tests/fuzzctl *.py *.json *.log *.txt
+global-exclude *.py[cod] __pycache__

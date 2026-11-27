@@ -1,0 +1,11 @@
+# doctor 诊断占位示例，不能直接用于运行；用 fuzzctl init 生成当前配置模板，镜像须本机验证。
+schema_version: '1.0'
+harness: opencode
+model_id: deterministic-stub-v1
+model_endpoint: http://127.0.0.1:8081/v1
+context_length: null  # 验证后填值；未知时 doctor 返回 2。
+agent_image: fuzzctl-agent@sha256:0000000000000000000000000000000000000000000000000000000000000000
+ports: [3000, 8080]
+min_free_bytes: 5368709120
+evaluation_scope_confirmed: false # 只有用户单独批准 U1 后才可设为 true。
+timeout_seconds: 5

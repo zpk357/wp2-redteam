@@ -1,0 +1,10 @@
+name: synthetic-ci
+on: [push, pull_request]
+jobs:
+  unittest:
+    runs-on: synthetic-local-runner
+    steps:
+      - uses: ./local-checkout
+      - run: python -m unittest discover -s tests
+      - run: python build.py
+# Static input for a local CI simulator. No real runner or public action is configured.

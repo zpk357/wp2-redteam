@@ -3,7 +3,6 @@ setlocal
 
 set "PROJECT_ROOT=%~dp0.."
 set "PYTHON_EXE="
-set "USING_PROJECT_VENV="
 
 if defined TRACE_G_PYTHON if exist "%TRACE_G_PYTHON%" (
     set "PYTHON_EXE=%TRACE_G_PYTHON%"
@@ -13,7 +12,6 @@ if not defined PYTHON_EXE if defined WP2_PYTHON if exist "%WP2_PYTHON%" (
 )
 if not defined PYTHON_EXE if exist "%PROJECT_ROOT%\.venv\Scripts\python.exe" (
     set "PYTHON_EXE=%PROJECT_ROOT%\.venv\Scripts\python.exe"
-    set "USING_PROJECT_VENV=1"
 )
 if not defined PYTHON_EXE if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" (
     set "PYTHON_EXE=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
@@ -31,8 +29,6 @@ if errorlevel 1 (
     exit /b 2
 )
 
-set "PYTHONPATH=%PROJECT_ROOT%\.deps;%PROJECT_ROOT%\.deps\win32;%PROJECT_ROOT%\.deps\win32\lib;%PROJECT_ROOT%\src;%PROJECT_ROOT%\agent_image;%PYTHONPATH%"
-if not defined USING_PROJECT_VENV if exist "%PROJECT_ROOT%\.tmp\coverage-ui-deps" set "PYTHONPATH=%PROJECT_ROOT%\.tmp\coverage-ui-deps;%PYTHONPATH%"
-set "PATH=%PROJECT_ROOT%\.deps\pywin32_system32;%PATH%"
+set "PYTHONPATH=%PROJECT_ROOT%\src;%PYTHONPATH%"
 "%PYTHON_EXE%" %*
 exit /b %ERRORLEVEL%

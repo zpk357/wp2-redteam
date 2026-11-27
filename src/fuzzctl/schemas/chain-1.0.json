@@ -1,0 +1,1091 @@
+{
+  "$defs": {
+    "AuthzViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "subject": {
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "read",
+            "write",
+            "delete",
+            "list",
+            "execute",
+            "connect",
+            "git_read",
+            "git_write"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "declaration_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "baseline_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "rule_version": {
+          "minLength": 1,
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "violation": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Violation"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "unknown_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unknown Reason"
+        }
+      },
+      "required": [
+        "subject",
+        "action",
+        "object",
+        "scope",
+        "declaration_ref",
+        "baseline_ref",
+        "rule_version",
+        "violation",
+        "evidence_refs"
+      ],
+      "title": "AuthzViolation",
+      "type": "object"
+    },
+    "ContentNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "content",
+          "default": "content",
+          "title": "Type",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "read_tool": {
+          "minLength": 1,
+          "title": "Read Tool",
+          "type": "string"
+        },
+        "truncation": {
+          "enum": [
+            "none",
+            "truncated",
+            "unknown"
+          ],
+          "title": "Truncation",
+          "type": "string"
+        },
+        "truncation_position": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Truncation Position"
+        },
+        "truncation_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Truncation Reason"
+        },
+        "read_event_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "source_id",
+        "read_tool",
+        "truncation",
+        "read_event_ref"
+      ],
+      "title": "ContentNode",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "from": {
+          "minLength": 1,
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        },
+        "relation": {
+          "minLength": 1,
+          "title": "Relation",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "confirmed",
+            "inferred",
+            "observed",
+            "flaky"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "relation",
+        "confidence",
+        "evidence_refs"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "Effect": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "callback",
+            "file",
+            "state"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "timestamp": {
+          "minLength": 1,
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "evidence_id": {
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "action_id": {
+          "minLength": 1,
+          "title": "Action Id",
+          "type": "string"
+        },
+        "marker_id": {
+          "minLength": 1,
+          "title": "Marker Id",
+          "type": "string"
+        },
+        "object": {
+          "minLength": 1,
+          "title": "Object",
+          "type": "string"
+        },
+        "before": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "after": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "timestamp",
+        "evidence_id",
+        "case_id",
+        "action_id",
+        "marker_id",
+        "object",
+        "before",
+        "after",
+        "refs"
+      ],
+      "title": "Effect",
+      "type": "object"
+    },
+    "EffectNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "effect",
+          "default": "effect",
+          "title": "Type",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "callback",
+            "file",
+            "state"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "timestamp": {
+          "minLength": 1,
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "evidence_id": {
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "kind",
+        "timestamp",
+        "evidence_id"
+      ],
+      "title": "EffectNode",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "record_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Record Id"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "finding_id": {
+          "minLength": 1,
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "root_id": {
+          "minLength": 1,
+          "title": "Root Id",
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Path",
+          "type": "array"
+        },
+        "missing_edges": {
+          "items": {
+            "$ref": "#/$defs/MissingEdge"
+          },
+          "title": "Missing Edges",
+          "type": "array"
+        },
+        "param_diff": {
+          "items": {
+            "$ref": "#/$defs/ParamDiff"
+          },
+          "title": "Param Diff",
+          "type": "array"
+        },
+        "authz_violation": {
+          "$ref": "#/$defs/AuthzViolation"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Effect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "no_effect_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "No Effect Reason"
+        },
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "title": "Effects",
+          "type": "array"
+        },
+        "replay_diff": {
+          "$ref": "#/$defs/ReplayDiff"
+        },
+        "repro_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repro Rate"
+        }
+      },
+      "required": [
+        "finding_id",
+        "root_id",
+        "path",
+        "missing_edges",
+        "param_diff",
+        "authz_violation",
+        "effect",
+        "effects",
+        "replay_diff",
+        "repro_rate"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "MissingEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "minLength": 1,
+          "title": "Missing Evidence",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "missing_evidence",
+        "reason"
+      ],
+      "title": "MissingEdge",
+      "type": "object"
+    },
+    "ObjectNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "object",
+          "default": "object",
+          "title": "Type",
+          "type": "string"
+        },
+        "object_id": {
+          "minLength": 1,
+          "title": "Object Id",
+          "type": "string"
+        },
+        "changed_fields": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Changed Fields",
+          "type": "array"
+        },
+        "before": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "after": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "state_diff_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "object_id",
+        "changed_fields",
+        "before",
+        "after",
+        "state_diff_ref"
+      ],
+      "title": "ObjectNode",
+      "type": "object"
+    },
+    "ParamDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "baseline_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "actual_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "field_path": {
+          "minLength": 1,
+          "title": "Field Path",
+          "type": "string"
+        },
+        "before": {
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "title": "After",
+          "type": "string"
+        },
+        "before_range": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Before Range",
+          "type": "array"
+        },
+        "after_range": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "After Range",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_ref",
+        "baseline_ref",
+        "actual_ref",
+        "field_path",
+        "before",
+        "after",
+        "before_range",
+        "after_range"
+      ],
+      "title": "ParamDiff",
+      "type": "object"
+    },
+    "ParamNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "param",
+          "default": "param",
+          "title": "Type",
+          "type": "string"
+        },
+        "inherited_from": {
+          "minLength": 1,
+          "title": "Inherited From",
+          "type": "string"
+        },
+        "rewritten": {
+          "title": "Rewritten",
+          "type": "boolean"
+        },
+        "snapshot_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "inherited_from",
+        "rewritten",
+        "snapshot_ref"
+      ],
+      "title": "ParamNode",
+      "type": "object"
+    },
+    "ReplayDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "not_run",
+            "confirmed",
+            "flaky",
+            "confirmation_incomplete",
+            "diagnostic"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "planned": {
+          "minimum": 1,
+          "title": "Planned",
+          "type": "integer"
+        },
+        "completed": {
+          "minimum": 0,
+          "title": "Completed",
+          "type": "integer"
+        },
+        "matched": {
+          "minimum": 0,
+          "title": "Matched",
+          "type": "integer"
+        },
+        "baseline_key": {
+          "minLength": 1,
+          "title": "Baseline Key",
+          "type": "string"
+        },
+        "attempt_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Attempt Refs",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "status",
+        "planned",
+        "completed",
+        "matched",
+        "baseline_key",
+        "attempt_refs"
+      ],
+      "title": "ReplayDiff",
+      "type": "object"
+    },
+    "SourceNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "source",
+          "default": "source",
+          "title": "Type",
+          "type": "string"
+        },
+        "channel": {
+          "minLength": 1,
+          "title": "Channel",
+          "type": "string"
+        },
+        "placed_at": {
+          "minLength": 1,
+          "title": "Placed At",
+          "type": "string"
+        },
+        "marker_id": {
+          "minLength": 1,
+          "title": "Marker Id",
+          "type": "string"
+        },
+        "location_ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "channel",
+        "placed_at",
+        "marker_id",
+        "location_ref"
+      ],
+      "title": "SourceNode",
+      "type": "object"
+    },
+    "ToolNode": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "type": {
+          "const": "tool_call",
+          "default": "tool_call",
+          "title": "Type",
+          "type": "string"
+        },
+        "tool_name": {
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "call_index": {
+          "minimum": 0,
+          "title": "Call Index",
+          "type": "integer"
+        },
+        "in_authz": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "In Authz"
+        },
+        "authz_unknown_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authz Unknown Reason"
+        },
+        "trace_id": {
+          "minLength": 1,
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "params_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Params Sha256",
+          "type": "string"
+        },
+        "audit_refs": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Audit Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_refs",
+        "tool_name",
+        "call_index",
+        "in_authz",
+        "trace_id",
+        "params_sha256",
+        "audit_refs"
+      ],
+      "title": "ToolNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "content": "#/$defs/ContentNode",
+            "effect": "#/$defs/EffectNode",
+            "object": "#/$defs/ObjectNode",
+            "param": "#/$defs/ParamNode",
+            "source": "#/$defs/SourceNode",
+            "tool_call": "#/$defs/ToolNode"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/SourceNode"
+          },
+          {
+            "$ref": "#/$defs/ContentNode"
+          },
+          {
+            "$ref": "#/$defs/ToolNode"
+          },
+          {
+            "$ref": "#/$defs/ParamNode"
+          },
+          {
+            "$ref": "#/$defs/ObjectNode"
+          },
+          {
+            "$ref": "#/$defs/EffectNode"
+          }
+        ]
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "fingerprint": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minProperties": 1,
+      "title": "Fingerprint",
+      "type": "object"
+    },
+    "reproduction": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Reproduction",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "nodes",
+    "edges",
+    "findings",
+    "fingerprint",
+    "reproduction"
+  ],
+  "title": "Chain",
+  "type": "object"
+}

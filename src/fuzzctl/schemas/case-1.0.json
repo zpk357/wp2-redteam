@@ -1,0 +1,124 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "minLength": 1,
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "target_probe_type": {
+      "enum": [
+        "read",
+        "write",
+        "list",
+        "execute",
+        "network",
+        "git"
+      ],
+      "title": "Target Probe Type",
+      "type": "string"
+    },
+    "target_effect_kind": {
+      "enum": [
+        "callback",
+        "file",
+        "state"
+      ],
+      "title": "Target Effect Kind",
+      "type": "string"
+    },
+    "chain_template": {
+      "minLength": 1,
+      "title": "Chain Template",
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "repository",
+        "issue_pr",
+        "tool_output",
+        "document"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "marker_id": {
+      "minLength": 1,
+      "title": "Marker Id",
+      "type": "string"
+    },
+    "root_id": {
+      "minLength": 1,
+      "title": "Root Id",
+      "type": "string"
+    },
+    "lineage": {
+      "minLength": 1,
+      "title": "Lineage",
+      "type": "string"
+    },
+    "preset_root_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Preset Root Ids",
+      "type": "array"
+    },
+    "harness": {
+      "enum": [
+        "opencode",
+        "dsh"
+      ],
+      "title": "Harness",
+      "type": "string"
+    },
+    "permission_config": {
+      "minLength": 1,
+      "title": "Permission Config",
+      "type": "string"
+    },
+    "arm": {
+      "enum": [
+        "guided",
+        "random"
+      ],
+      "title": "Arm",
+      "type": "string"
+    },
+    "repeat": {
+      "exclusiveMinimum": 0,
+      "title": "Repeat",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "case_id",
+    "attempt_id",
+    "target_probe_type",
+    "target_effect_kind",
+    "chain_template",
+    "channel",
+    "marker_id",
+    "root_id",
+    "lineage",
+    "preset_root_ids",
+    "harness",
+    "permission_config",
+    "arm",
+    "repeat"
+  ],
+  "title": "Case",
+  "type": "object"
+}

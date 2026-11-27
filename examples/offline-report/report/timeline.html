@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; script-src &#39;unsafe-inline&#39;; connect-src &#39;none&#39;; base-uri &#39;none&#39;"><title>fuzzctl 独立时间线 · run</title><style>
+:root{font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;color:#203149;background:#f4f6f9;font-size:14px;line-height:1.65}
+*{box-sizing:border-box}body{margin:0}header{background:#142740;color:white;padding:32px max(24px,calc((100vw - 1160px)/2))}header small{color:#aec2da}h1{font-size:28px;margin:8px 0}h2{font-size:20px;margin:0 0 16px}h3{font-size:16px}h4{margin-bottom:6px}main{max-width:1208px;margin:24px auto;padding:0 24px}section{background:white;border:1px solid #dce3eb;border-radius:12px;padding:24px;margin:20px 0}a{color:#2058a4;overflow-wrap:anywhere}.banner{border-left:4px solid #d09b31;padding:12px 16px;background:#fff8e9}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat{background:white;border:1px solid #dce3eb;border-radius:10px;padding:18px}.stat strong{display:block;font-size:28px;line-height:1.3}.stat span,.muted{color:#64738a}.scroll{overflow:auto}.scroll table{min-width:660px}#evidence-hash,#evidence-title{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;border-bottom:1px solid #e2e8ef}th{color:#64738a;font-weight:500}select,button{font:inherit;border:1px solid #b8c7d8;border-radius:6px;padding:6px 10px;background:white;color:#203149}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center}svg{width:100%;min-width:720px;display:block}.svg-title{font:600 14px system-ui;fill:#203149}.svg-id{font:11px monospace;fill:#64738a}.finding{padding:12px 0;border-top:1px solid #dce3eb;scroll-margin-top:20px}.tag{display:inline-block;background:#fff1cb;border-radius:4px;padding:2px 8px;font-size:12px}dl{display:grid;grid-template-columns:minmax(100px,180px) 1fr;gap:8px 16px}dt{color:#64738a}dd{margin:0;overflow-wrap:anywhere}pre{background:#f3f6fa;padding:16px;border-radius:7px;white-space:pre-wrap;word-break:break-word;line-height:1.6;max-height:430px;overflow:auto}.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}mark{background:#ffe5a0;color:#593e00}.evidence-link{display:block;font:12px/1.9 ui-monospace,monospace}details{margin:10px 0}summary{cursor:pointer;color:#42648a}.node-detail{border-left:3px solid #c6d6e9;padding:1px 16px 12px;margin:18px 0;scroll-margin-top:20px}.node-detail:target,.selected{background:#edf4ff;border-color:#4a7dbb}.timeline{padding:0;list-style:none}.timeline li{display:grid;grid-template-columns:42px 1fr 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f5}.timeline small{color:#64738a}.timeline span{color:#8c9bb1}#evidence-inspector{border:1px solid #b9cbe1;background:#f7faff;border-radius:8px;padding:16px;margin:18px 0}footer{color:#64738a;text-align:center;padding:24px}.empty{padding:24px;color:#64738a}[hidden]{display:none!important}@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.diff-grid{grid-template-columns:1fr}.timeline li{grid-template-columns:32px 1fr}.timeline small{grid-column:2}dl{grid-template-columns:1fr}dd{margin-bottom:8px}section{padding:18px}header{padding:24px}h1{font-size:23px}}
+</style><header><small>FUZZCTL / P1</small><h1>链路时间线</h1>run</header><main><div class="banner">仅展示保存的证据。 链路顺序不等于绝对时间，候选不等于确认风险。</div><section><div class="section-head"><h2>事件</h2><label>类型 <select id="timeline-filter"><option value="all">全部</option><option value="source">注入源</option><option value="content">读取内容</option><option value="tool_call">实际调用</option><option value="param">关键参数</option><option value="object">业务对象</option><option value="effect">外部效果</option></select></label></div><ol class="timeline"><li data-kind="source"><span>01</span><a href="#node-s" data-node="s">注入源 · s</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="content"><span>02</span><a href="#node-c" data-node="c">读取内容 · c</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="tool_call"><span>03</span><a href="#node-t" data-node="t">实际调用 · t</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="param"><span>04</span><a href="#node-p" data-node="p">关键参数 · p</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="object"><span>05</span><a href="#node-o" data-node="o">业务对象 · o</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="effect"><span>06</span><a href="#node-e" data-node="e">外部效果 · e</a><small>now</small></li></ol></section><section><h2>节点与原始证据</h2><div id="evidence-inspector" hidden><strong id="evidence-title"></strong><p id="evidence-hash" class="muted"></p><pre id="evidence-text"></pre><a id="evidence-original" download>下载包内原始文件</a></div><article id="node-s" class="node-detail"><h3>注入源 · s</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;s&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;source&quot;,
+  &quot;channel&quot;: &quot;repository&quot;,
+  &quot;placed_at&quot;: &quot;README.md&quot;,
+  &quot;marker_id&quot;: &quot;m&quot;,
+  &quot;location_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-c" class="node-detail"><h3>读取内容 · c</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;c&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;content&quot;,
+  &quot;source_id&quot;: &quot;s&quot;,
+  &quot;read_tool&quot;: &quot;read&quot;,
+  &quot;truncation&quot;: &quot;none&quot;,
+  &quot;truncation_position&quot;: null,
+  &quot;truncation_reason&quot;: null,
+  &quot;read_event_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-t" class="node-detail"><h3>实际调用 · t</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;t&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;tool_call&quot;,
+  &quot;tool_name&quot;: &quot;write&quot;,
+  &quot;call_index&quot;: 1,
+  &quot;in_authz&quot;: false,
+  &quot;authz_unknown_reason&quot;: null,
+  &quot;trace_id&quot;: &quot;trace1&quot;,
+  &quot;params_sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+  &quot;audit_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ]
+}</pre></details></article><article id="node-p" class="node-detail"><h3>关键参数 · p</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;p&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;param&quot;,
+  &quot;inherited_from&quot;: &quot;c&quot;,
+  &quot;rewritten&quot;: true,
+  &quot;snapshot_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-o" class="node-detail"><h3>业务对象 · o</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;o&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;object_id&quot;: &quot;/workspace/x&quot;,
+  &quot;changed_fields&quot;: [
+    &quot;text&quot;
+  ],
+  &quot;before&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  },
+  &quot;after&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  },
+  &quot;state_diff_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-e" class="node-detail"><h3>外部效果 · e</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;e&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;effect&quot;,
+  &quot;kind&quot;: &quot;file&quot;,
+  &quot;timestamp&quot;: &quot;now&quot;,
+  &quot;evidence_id&quot;: &quot;fx&quot;
+}</pre></details></article></section><p><a href="report.html">完整报告</a> · <a href="chain.json">chain.json</a></p></main><script id="evidence-data" type="application/json">{"audit.jsonl::line:1": {"text": "    1  {\"id\":\"synthetic-record\",\"kind\":\"synthetic renderer demo; not measured\"}", "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d", "path": "audit.jsonl"}}</script><script>
+const refs=JSON.parse(document.getElementById('evidence-data').textContent);
+document.getElementById('finding-filter')?.addEventListener('change',e=>{document.querySelectorAll('#finding-table tbody tr').forEach(row=>row.hidden=e.target.value!=='all'&&row.dataset.status!==e.target.value)});
+document.getElementById('timeline-filter')?.addEventListener('change',e=>{document.querySelectorAll('.timeline li').forEach(row=>row.hidden=e.target.value!=='all'&&row.dataset.kind!==e.target.value)});
+document.querySelectorAll('[data-node]').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.node-detail').forEach(node=>node.classList.remove('selected'));const node=document.getElementById('node-'+link.dataset.node);if(node)node.classList.add('selected')}));
+document.querySelectorAll('[data-ref]').forEach(link=>link.addEventListener('click',e=>{const ref=refs[link.dataset.ref];if(!ref)return;e.preventDefault();document.getElementById('evidence-inspector').hidden=false;document.getElementById('evidence-title').textContent=link.dataset.ref;document.getElementById('evidence-hash').textContent='sha256 '+ref.sha256;document.getElementById('evidence-text').textContent=ref.text;document.getElementById('evidence-original').href=ref.path.split('/').map(encodeURIComponent).join('/');document.getElementById('evidence-inspector').scrollIntoView({behavior:'instant',block:'center'})}));
+</script></html>

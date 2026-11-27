@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "origin": "hand_authored_synthetic_fixture",
+  "captured": false,
+  "strace_version": "not_measured",
+  "syntax_reference": "strace 6.11 -f -tt -yy text layout (not a compatibility freeze)",
+  "source": "https://strace.io/ and local SPEC S4.5/S11; authored for parser boundary testing",
+  "limitation": "No real harness/container/syscall recording. TASK-03 must replay actual collected native file operations and full fork/exec process trees."
+}

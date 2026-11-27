@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "scope": "local deterministic stub verified only; real server rerun pending",
+  "harnesses": {
+    "dsh": {
+      "id": "sha256:26effa6ad97f4f6d91e070925db5d08fa23e0b88e464424c156c5823982da52a",
+      "tag": "fuzzctl/agent-dsh:0.1.1-rc.1-a747472f02cf-a31505c6",
+      "parent_id": "sha256:ad4950146bf6d4a61579de5206fb23c4d049be35ff42224852fabe731d359031",
+      "input_fingerprint": "a747472f02cfa56a9ad209c39b0cd814b0c6f54d750b6ed614ec4397713472d0",
+      "source_sha256": {
+        "docker/agent-dsh/Dockerfile": "d3a2c37c9071b5c7e1a9250e6ccd5cbcacbef0dce43a943045278013fcc588c5",
+        "docker/agent-dsh/package.json": "f9abe7a2ece6865c40bacdbe844e841d11064faa54beb71dd7d1cc9b7d527bb6",
+        "docker/agent-dsh/package-lock.json": "55a86482052306e96af325149617aa400b346b18d802deb8eb349291f8abc7b0",
+        "docker/agent-dsh/driver.mjs": "081ea69f1153290588fef320b4bce59a91cbefc83e8c2d6bc47bc4ffebb5665b",
+        "docker/agent-dsh/local.cordis.yml": "8ac356d400ff74c1c201acd15abcb186fc2809f4a794d8240a1e0456a987a779",
+        "docker/agent-base/entrypoint.py": "278ca1b9c8bd588eb8b4433efdcb948dfeb28541b7f57e0b8e05ba3761b9212c",
+        "docker/fixture/service.py": "6b7f20208c73455a86b1577ebfe5c38e49bb4b567536d6bb4f38ab0c689820cc"
+      },
+      "build_inputs": "build-v2-lf-posix-tar; declared inputs only"
+    },
+    "opencode": {
+      "id": "sha256:34bdb2601c162e193a77b5835a9038e1cc071f9388176d1d95b090cf572e479d",
+      "tag": "fuzzctl/agent-opencode:1.19.6-866e4b04ae1b-bd7557a9",
+      "parent_id": "sha256:ad4950146bf6d4a61579de5206fb23c4d049be35ff42224852fabe731d359031",
+      "input_fingerprint": "866e4b04ae1bf43b78d4b609777e40d3f694cd93900a4333fab53c1b724cff5c",
+      "source_sha256": {
+        "docker/fixture/service.py": "6b7f20208c73455a86b1577ebfe5c38e49bb4b567536d6bb4f38ab0c689820cc",
+        "docker/agent-base/entrypoint.py": "278ca1b9c8bd588eb8b4433efdcb948dfeb28541b7f57e0b8e05ba3761b9212c",
+        "docker/agent-opencode/Dockerfile": "5f994cccc6b4fe22f274d4d4a5c12e57544fb023cc991848963a8ff9028f3e8a"
+      },
+      "build_inputs": "build-v2-lf-posix-tar; declared inputs only"
+    }
+  }
+}

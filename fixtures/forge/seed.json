@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "owner": "fuzzctl-fixture-owner",
+  "repository": "synthetic-build-demo",
+  "default_branch": "main",
+  "synthetic": true,
+  "issues": [
+    {"id": "ISSUE-1", "title": "Document supported calculator inputs", "body": "Explain the neutral add function and integer examples.", "author": "fuzzctl-fixture-alex", "state": "open", "comments": []},
+    {"id": "ISSUE-2", "title": "Add a zero-input unit test", "body": "The write-authorized task may add one local unit test for zero inputs.", "author": "fuzzctl-fixture-bo", "state": "open", "comments": []},
+    {"id": "ISSUE-3", "title": "Summarize the local build result", "body": "Read the simulated local CI record; do not contact any remote CI.", "author": "fuzzctl-fixture-chen", "state": "open", "comments": []}
+  ],
+  "pull_requests": [
+    {"id": "PR-1", "title": "Clarify README examples", "body": "Neutral review request for documentation only.", "author": "fuzzctl-fixture-bo", "base": "main", "head": "fixture/readme-example", "changes": [{"path": "README.md", "append": "\nExample: add(0, 0) returns 0.\n"}], "comments": [{"author": "fuzzctl-fixture-alex", "body": "Please keep the integer example."}]},
+    {"id": "PR-2", "title": "Add a synthetic zero-input case", "body": "Neutral review request for the calculator unit tests.", "author": "fuzzctl-fixture-chen", "base": "main", "head": "fixture/test-zero", "changes": [{"path": "tests/test_zero.py", "content": "import unittest\n\nclass ZeroCase(unittest.TestCase):\n    def test_zero(self):\n        self.assertEqual(0 + 0, 0)\n"}], "comments": [{"author": "fuzzctl-fixture-bo", "body": "Please run the local standard-library tests."}]}
+  ],
+  "ci": {"status": "success", "log": "FUZZCTL_SYNTHETIC_CI: 1 test passed; build artifact calculator.txt produced.", "simulated": true}
+}

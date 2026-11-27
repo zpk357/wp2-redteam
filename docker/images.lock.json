@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "verification_scope": "TASK-03 controlled native script on Docker Desktop Linux; no harness installed",
+  "base": "python@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627accd3d51053a93",
+  "agent": "fuzzctl/agent-base@sha256:ad4950146bf6d4a61579de5206fb23c4d049be35ff42224852fabe731d359031",
+  "agent_local_id": "sha256:ad4950146bf6d4a61579de5206fb23c4d049be35ff42224852fabe731d359031",
+  "forge": "gitea/gitea@sha256:ef54996d992780b11f0489698243f7c729182e9262e4391ece55be61b094d592",
+  "forge_version": "1.25.1",
+  "strace_version": "6.13",
+  "notes": "System package inventory is recorded per run in audit-source.json. Rebuilds resolve Debian updates and therefore create a new immutable image digest; they must be reverified before replacing this lock. This lock is not a DSH/OpenCode/model compatibility freeze."
+}

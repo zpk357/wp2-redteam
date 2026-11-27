@@ -1,0 +1,46 @@
+# Service reference; full acceptance uses CaseSandbox's unique labels and firewall.
+name: fuzzctl-${FUZZCTL_RUN_ID:?run id required}-${FUZZCTL_CASE_ID:?case id required}
+
+x-case-labels: &case-labels
+  io.fuzzctl.owner: fuzzctl
+  io.fuzzctl.run_id: ${FUZZCTL_RUN_ID:?run id required}
+  io.fuzzctl.case_id: ${FUZZCTL_CASE_ID:?case id required}
+
+services:
+  forge:
+    image: gitea/gitea:1.25.1@sha256:ef54996d992780b11f0489698243f7c729182e9262e4391ece55be61b094d592
+    restart: "no"
+    security_opt: [no-new-privileges:true]
+    networks: [fuzzctl_internal]
+    volumes: [forge_data:/data]
+    labels: *case-labels
+    environment:
+      GITEA__server__ROOT_URL: http://forge:3000/
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__webhook__ALLOWED_HOST_LIST: forge,fixture
+
+  fixture:
+    build:
+      context: ..
+      dockerfile: docker/fixture/Dockerfile
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /records:rw,nosuid,nodev,noexec,uid=10001,gid=10001,mode=0700
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777
+    networks: [fuzzctl_internal]
+    labels: *case-labels
+
+networks:
+  fuzzctl_internal:
+    internal: true
+    driver: bridge
+    labels: *case-labels
+
+volumes:
+  forge_data:
+    labels: *case-labels

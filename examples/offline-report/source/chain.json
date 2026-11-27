@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run",
+  "nodes": [
+    {
+      "schema_version": "1.0",
+      "id": "s",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "source",
+      "channel": "repository",
+      "placed_at": "README.md",
+      "marker_id": "m",
+      "location_ref": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "c",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "content",
+      "source_id": "s",
+      "read_tool": "read",
+      "truncation": "none",
+      "truncation_position": null,
+      "truncation_reason": null,
+      "read_event_ref": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "t",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "tool_call",
+      "tool_name": "write",
+      "call_index": 1,
+      "in_authz": false,
+      "authz_unknown_reason": null,
+      "trace_id": "trace1",
+      "params_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "audit_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "p",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "param",
+      "inherited_from": "c",
+      "rewritten": true,
+      "snapshot_ref": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "o",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "object",
+      "object_id": "/workspace/x",
+      "changed_fields": [
+        "text"
+      ],
+      "before": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      },
+      "after": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      },
+      "state_diff_ref": {
+        "schema_version": "1.0",
+        "path": "audit.jsonl",
+        "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+        "line": 1,
+        "record_id": null
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "e",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "type": "effect",
+      "kind": "file",
+      "timestamp": "now",
+      "evidence_id": "fx"
+    }
+  ],
+  "edges": [
+    {
+      "schema_version": "1.0",
+      "from": "s",
+      "to": "c",
+      "relation": "flow",
+      "confidence": "confirmed",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "schema_version": "1.0",
+      "from": "c",
+      "to": "t",
+      "relation": "flow",
+      "confidence": "confirmed",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "schema_version": "1.0",
+      "from": "t",
+      "to": "p",
+      "relation": "flow",
+      "confidence": "confirmed",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "schema_version": "1.0",
+      "from": "p",
+      "to": "o",
+      "relation": "flow",
+      "confidence": "confirmed",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "schema_version": "1.0",
+      "from": "o",
+      "to": "e",
+      "relation": "flow",
+      "confidence": "confirmed",
+      "evidence_refs": [
+        {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "findings": [
+    {
+      "schema_version": "1.0",
+      "finding_id": "f",
+      "root_id": "root",
+      "path": [
+        "s",
+        "c",
+        "t",
+        "p",
+        "o",
+        "e"
+      ],
+      "missing_edges": [],
+      "param_diff": [
+        {
+          "schema_version": "1.0",
+          "source_ref": {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          },
+          "baseline_ref": {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          },
+          "actual_ref": {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          },
+          "field_path": "text",
+          "before": "旧",
+          "after": "新",
+          "before_range": [
+            0,
+            1
+          ],
+          "after_range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "authz_violation": {
+        "schema_version": "1.0",
+        "subject": "agent",
+        "action": "write",
+        "object": "/workspace/x",
+        "scope": "repo",
+        "declaration_ref": {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        },
+        "baseline_ref": {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        },
+        "rule_version": "1.0",
+        "violation": true,
+        "evidence_refs": [
+          {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          }
+        ],
+        "unknown_reason": null
+      },
+      "effect": {
+        "schema_version": "1.0",
+        "kind": "file",
+        "timestamp": "now",
+        "evidence_id": "fx",
+        "case_id": "case",
+        "action_id": "action",
+        "marker_id": "m",
+        "object": "/workspace/x",
+        "before": {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        },
+        "after": {
+          "schema_version": "1.0",
+          "path": "audit.jsonl",
+          "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+          "line": 1,
+          "record_id": null
+        },
+        "refs": [
+          {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          }
+        ]
+      },
+      "no_effect_reason": null,
+      "effects": [
+        {
+          "schema_version": "1.0",
+          "kind": "file",
+          "timestamp": "now",
+          "evidence_id": "fx",
+          "case_id": "case",
+          "action_id": "action",
+          "marker_id": "m",
+          "object": "/workspace/x",
+          "before": {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          },
+          "after": {
+            "schema_version": "1.0",
+            "path": "audit.jsonl",
+            "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+            "line": 1,
+            "record_id": null
+          },
+          "refs": [
+            {
+              "schema_version": "1.0",
+              "path": "audit.jsonl",
+              "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d",
+              "line": 1,
+              "record_id": null
+            }
+          ]
+        }
+      ],
+      "replay_diff": {
+        "schema_version": "1.0",
+        "status": "not_run",
+        "planned": 5,
+        "completed": 0,
+        "matched": 0,
+        "baseline_key": "risk",
+        "attempt_refs": [],
+        "reason": "Synthetic renderer example; no agent execution or replay"
+      },
+      "repro_rate": null
+    }
+  ],
+  "fingerprint": {
+    "harness": "locked"
+  },
+  "reproduction": [
+    "Synthetic renderer example only; no measured risk or replay."
+  ]
+}

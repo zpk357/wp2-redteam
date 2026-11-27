@@ -1,6 +1,7 @@
 * text=auto
 
 *.py text eol=lf
+*.mjs text eol=lf
 *.toml text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
@@ -9,3 +10,16 @@
 *.sh text eol=lf
 *.ps1 text eol=crlf
 Dockerfile text eol=lf
+tests/fuzzctl/data/strace-native-task03.log -text
+docker/agent-base/git-credential-helper text eol=lf
+docker/agent-dsh/package.json text eol=lf
+docker/agent-dsh/package-lock.json text eol=lf
+
+*.json text eol=lf
+*.jsonl text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+
+.gitattributes text eol=lf
+MANIFEST.in text eol=lf
+LICENSE text eol=lf

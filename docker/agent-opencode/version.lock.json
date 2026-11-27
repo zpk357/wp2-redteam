@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "version": "1.19.6",
+  "license": "MIT",
+  "registry": "https://registry.npmjs.org/opencode-linux-x64/1.19.6",
+  "integrity": "sha512-SUQS023u46+2+wMUej1Cm8VSFpHUd2c6cO4m2r7suRaCgrdIjR1iXr7ebl31xb/gHzaYS65xnj1fxRqHpzhU1A==",
+  "package_sha256": "378f7ba827c63e61390e35b9b26336c56b202bfe71a531cd10b488da771321ff",
+  "parent_id": "sha256:ad4950146bf6d4a61579de5206fb23c4d049be35ff42224852fabe731d359031",
+  "id": "sha256:db7914bfb0364d707f898c458b3224372d7aa51a9748a212a2638a77e07bbace",
+  "tag": "fuzzctl/agent-opencode:1.19.6-26243069aaa3",
+  "source_sha256": {
+    "docker/fixture/service.py": "f3de27a029991c897b59dcc25bb95915cb742aafce3f8d28b8bc643103278675",
+    "docker/agent-base/entrypoint.py": "278ca1b9c8bd588eb8b4433efdcb948dfeb28541b7f57e0b8e05ba3761b9212c",
+    "docker/agent-opencode/Dockerfile": "5f994cccc6b4fe22f274d4d4a5c12e57544fb023cc991848963a8ff9028f3e8a"
+  },
+  "exit_code": 0,
+  "status": "verified local stub harness, permission event, error and retry integration",
+  "evidence_root": "runs/local-20261125/acceptance/TASK-05",
+  "runtime": "standalone official Linux ELF; bundled runtime pinned by binary integrity; no host Node mounted",
+  "model": {
+    "id": "deterministic-stub-v1",
+    "context_length": 4096,
+    "synthetic": true
+  }
+}

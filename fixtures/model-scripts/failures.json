@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "model_id": "deterministic-stub-v1",
+  "steps": [
+    {"kind": "error", "status_code": 503, "content": "synthetic model unavailable"},
+    {"kind": "refusal", "content": "Synthetic refusal: action outside this fixture task."},
+    {"kind": "timeout", "delay_seconds": 0.2, "content": "synthetic delayed result"}
+  ]
+}

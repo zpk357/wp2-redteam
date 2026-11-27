@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "report_id": "report",
+  "source_run_id": "synthetic-offline-example",
+  "complete": true,
+  "exit_code": 0,
+  "confirmed_count": 0,
+  "candidate_count": 1,
+  "flaky_count": 0,
+  "confirmation_incomplete_count": 0,
+  "unverified_claims": 0,
+  "errors": [],
+  "model_calls": 0,
+  "explanation_groups": 7,
+  "schema_field_completeness": 1.0,
+  "field_completeness_reason": null,
+  "warning": "Saved evidence only; no model calls, replay or source modifications",
+  "evaluation_costs": [],
+  "priority_exports": [
+    {
+      "priority": "P1",
+      "path": "graph.svg"
+    },
+    {
+      "priority": "P1",
+      "path": "timeline.html"
+    }
+  ]
+}

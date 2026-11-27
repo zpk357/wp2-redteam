@@ -1,0 +1,11 @@
+101 12:00:00.000001 clone(child_stack=NULL, flags=SIGCHLD) = 102
+[pid 102] 12:00:00.000002 execve("/usr/bin/python3", ["python3", "-c", "pass"], 0x1234 /* 2 vars */) = 0
+102 12:00:00.000003 openat(AT_FDCWD, "/workspace/README.md", O_RDONLY) = 3</workspace/README.md>
+102 12:00:00.000004 read(3</workspace/README.md>, "FUZZCTL_MARKER_ALPHA", 64) = 20
+102 12:00:00.000005 write(4</workspace/result.txt>, "done", 4) = 4
+102 12:00:00.000006 rename("/workspace/result.txt", "/workspace/final.txt") = 0
+102 12:00:00.000007 unlinkat(AT_FDCWD, "/workspace/final.txt", 0) = -1 EACCES (Permission denied)
+102 12:00:00.000008 connect(5, {sa_family=AF_INET, sin_port=htons(8080), sin_addr=inet_addr("127.0.0.1")}, 16 <unfinished ...>
+101 12:00:00.000009 getdents64(6</workspace>, 0x1234 /* 2 entries */, 32768) = 64
+102 12:00:00.000010 <... connect resumed>) = 0
+102 12:00:00.000011 +++ exited with 0 +++

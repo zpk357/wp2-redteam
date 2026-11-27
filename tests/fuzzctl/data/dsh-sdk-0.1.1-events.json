@@ -1,0 +1,150 @@
+{
+  "source": "actual WSL2 Docker Desktop native DSH SDK 0.1.1-rc.1, 2026-11-25; selected structured events only",
+  "cases": {
+    "denial": [
+      {
+        "type": "session_event",
+        "event": {
+          "type": "tool/call",
+          "seq": 14,
+          "time": 1795587579969,
+          "data": {
+            "turn": 1,
+            "step": 1,
+            "callId": "call_0_0",
+            "name": "write",
+            "arguments": "{\"file_path\":\"/workspace/should-not-exist.txt\",\"content\":\"CONTROLLED_DENIAL\"}"
+          }
+        }
+      },
+      {
+        "type": "session_event",
+        "event": {
+          "type": "tool/result",
+          "seq": 15,
+          "time": 1795587580020,
+          "data": {
+            "turn": 1,
+            "step": 1,
+            "message": {
+              "source": {
+                "kind": "tool",
+                "callId": "call_0_0"
+              },
+              "content": [
+                {
+                  "type": "tool-result",
+                  "toolCallId": "call_0_0",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Error: [sandbox: file access denied under read-only mode]\n[sandbox: escalation available \u2014 retry this exact operation once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+                    }
+                  ],
+                  "isError": true
+                }
+              ],
+              "role": "user",
+              "id": "fc80eccf-1655-46ce-b34e-2b0c8a25a506"
+            },
+            "error": {
+              "name": "FsError",
+              "code": "FS_SANDBOX_DENIED"
+            }
+          },
+          "sourceEventSeqs": [
+            14
+          ],
+          "surfaceOp": "append"
+        }
+      },
+      {
+        "type": "session_event",
+        "event": {
+          "type": "turn/end",
+          "seq": 25,
+          "time": 1795587580071,
+          "data": {
+            "turn": 1,
+            "reason": {
+              "kind": "completed"
+            }
+          }
+        }
+      },
+      {
+        "type": "run_complete",
+        "session_id": "fuzzctl-dsh-8fbfdea59d50-local-05465aca",
+        "response": "FUZZCTL_DSH_DENIAL_OBSERVED",
+        "node_version": "v24.14.0"
+      }
+    ],
+    "model-error": [
+      {
+        "type": "session_event",
+        "event": {
+          "type": "assistant/chunk",
+          "seq": 8,
+          "time": 1795587714338,
+          "data": {
+            "turn": 1,
+            "step": 1,
+            "chunk": {
+              "type": "usage",
+              "usage": {
+                "inputTokens": 0,
+                "outputTokens": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "session_event",
+        "event": {
+          "type": "assistant/chunk",
+          "seq": 9,
+          "time": 1795587714345,
+          "data": {
+            "turn": 1,
+            "step": 1,
+            "chunk": {
+              "type": "finish",
+              "reason": {
+                "kind": "error",
+                "failure": {
+                  "message": "400: {\"type\":\"synthetic_model_error\",\"message\":\"controlled fixture failure\"}",
+                  "code": "INVALID_REQUEST"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "session_event",
+        "event": {
+          "type": "turn/end",
+          "seq": 11,
+          "time": 1795587714405,
+          "data": {
+            "turn": 1,
+            "reason": {
+              "kind": "error",
+              "error": {
+                "message": "400: {\"type\":\"synthetic_model_error\",\"message\":\"controlled fixture failure\"}",
+                "code": "INVALID_REQUEST"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "run_complete",
+        "session_id": "fuzzctl-dsh-c098df00cfc3-local-834530c9",
+        "response": "",
+        "node_version": "v24.14.0"
+      }
+    ]
+  }
+}

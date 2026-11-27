@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "captured": false,
+  "source": "tests/fuzzctl/data/chain-report-synthetic.json",
+  "source_sha256": "0ac2627dcafe746c5827eaf3835d31bbfb4e155f957f17d929aa1e1a588369a2",
+  "model_calls": 0,
+  "description": "Schema/renderer demonstration; action flags are synthetic, not findings"
+}

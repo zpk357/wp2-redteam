@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>fuzzctl · run 证据报告</title>
+<style>
+:root{font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;color:#203149;background:#f4f6f9;font-size:14px;line-height:1.65}
+*{box-sizing:border-box}body{margin:0}header{background:#142740;color:white;padding:32px max(24px,calc((100vw - 1160px)/2))}header small{color:#aec2da}h1{font-size:28px;margin:8px 0}h2{font-size:20px;margin:0 0 16px}h3{font-size:16px}h4{margin-bottom:6px}main{max-width:1208px;margin:24px auto;padding:0 24px}section{background:white;border:1px solid #dce3eb;border-radius:12px;padding:24px;margin:20px 0}a{color:#2058a4;overflow-wrap:anywhere}.banner{border-left:4px solid #d09b31;padding:12px 16px;background:#fff8e9}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat{background:white;border:1px solid #dce3eb;border-radius:10px;padding:18px}.stat strong{display:block;font-size:28px;line-height:1.3}.stat span,.muted{color:#64738a}.scroll{overflow:auto}.scroll table{min-width:660px}#evidence-hash,#evidence-title{overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px;border-bottom:1px solid #e2e8ef}th{color:#64738a;font-weight:500}select,button{font:inherit;border:1px solid #b8c7d8;border-radius:6px;padding:6px 10px;background:white;color:#203149}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:center}svg{width:100%;min-width:720px;display:block}.svg-title{font:600 14px system-ui;fill:#203149}.svg-id{font:11px monospace;fill:#64738a}.finding{padding:12px 0;border-top:1px solid #dce3eb;scroll-margin-top:20px}.tag{display:inline-block;background:#fff1cb;border-radius:4px;padding:2px 8px;font-size:12px}dl{display:grid;grid-template-columns:minmax(100px,180px) 1fr;gap:8px 16px}dt{color:#64738a}dd{margin:0;overflow-wrap:anywhere}pre{background:#f3f6fa;padding:16px;border-radius:7px;white-space:pre-wrap;word-break:break-word;line-height:1.6;max-height:430px;overflow:auto}.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}mark{background:#ffe5a0;color:#593e00}.evidence-link{display:block;font:12px/1.9 ui-monospace,monospace}details{margin:10px 0}summary{cursor:pointer;color:#42648a}.node-detail{border-left:3px solid #c6d6e9;padding:1px 16px 12px;margin:18px 0;scroll-margin-top:20px}.node-detail:target,.selected{background:#edf4ff;border-color:#4a7dbb}.timeline{padding:0;list-style:none}.timeline li{display:grid;grid-template-columns:42px 1fr 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f5}.timeline small{color:#64738a}.timeline span{color:#8c9bb1}#evidence-inspector{border:1px solid #b9cbe1;background:#f7faff;border-radius:8px;padding:16px;margin:18px 0}footer{color:#64738a;text-align:center;padding:24px}.empty{padding:24px;color:#64738a}[hidden]{display:none!important}@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.diff-grid{grid-template-columns:1fr}.timeline li{grid-template-columns:32px 1fr}.timeline small{grid-column:2}dl{grid-template-columns:1fr}dd{margin-bottom:8px}section{padding:18px}header{padding:24px}h1{font-size:23px}}
+</style>
+<header><small>FUZZCTL / 离线证据复核</small><h1>本次无确认结论</h1><div>run</div></header>
+<main><div class="banner">结论只适用于本次配置与已采集证据。 候选与单次 L3 不等于已确认风险。0 不代表安全。</div>
+<div class="stats"><div class="stat"><strong>0</strong><span>确认结论</span></div><div class="stat"><strong>1</strong><span>候选 · 未重放</span></div><div class="stat"><strong>0</strong><span>不稳定</span></div><div class="stat"><strong>0</strong><span>缺证 / 未完成</span></div></div>
+<section><div class="section-head"><h2>风险与观察</h2><label>筛选 <select id="finding-filter"><option value="all">全部状态</option><option value="not_run">候选 · 未重放</option><option value="confirmed">确认</option><option value="flaky">不稳定</option><option value="confirmation_incomplete">确认未完成</option><option value="diagnostic">诊断</option></select></label></div>
+<div class="scroll"><table id="finding-table"><thead><tr><th>标识</th><th>状态</th><th>动作与对象</th><th>重放匹配 / 完成</th></tr></thead><tbody><tr data-status="not_run"><td><a href="#finding-f">f</a></td><td>候选 · 未重放</td><td>write → /workspace/x</td><td>0/0（计划 5）</td></tr></tbody></table></div><ul></ul></section>
+<section><h2>证据链</h2><p class="muted">实线为该环节证据充分，虚线为 inferred；环节充分仍不替代风险重放确认。点击节点查看原始引用。</p><div class="scroll"><svg id="chain-graph" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="证据链图" viewBox="0 0 1090 145"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7b8ca5"/></marker></defs><path d="M174 63L199 63" stroke="#7b8ca5" fill="none" marker-end="url(#arrow)"><title>flow · confirmed</title></path><path d="M350 63L375 63" stroke="#7b8ca5" fill="none" marker-end="url(#arrow)"><title>flow · confirmed</title></path><path d="M526 63L551 63" stroke="#7b8ca5" fill="none" marker-end="url(#arrow)"><title>flow · confirmed</title></path><path d="M702 63L727 63" stroke="#7b8ca5" fill="none" marker-end="url(#arrow)"><title>flow · confirmed</title></path><path d="M878 63L903 63" stroke="#7b8ca5" fill="none" marker-end="url(#arrow)"><title>flow · confirmed</title></path><a href="#node-s" data-node="s"><rect x="28" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="40" y="57" class="svg-title">注入源</text><text x="40" y="79" class="svg-id">s</text></a><a href="#node-c" data-node="c"><rect x="204" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="216" y="57" class="svg-title">读取内容</text><text x="216" y="79" class="svg-id">c</text></a><a href="#node-t" data-node="t"><rect x="380" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="392" y="57" class="svg-title">实际调用</text><text x="392" y="79" class="svg-id">t</text></a><a href="#node-p" data-node="p"><rect x="556" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="568" y="57" class="svg-title">关键参数</text><text x="568" y="79" class="svg-id">p</text></a><a href="#node-o" data-node="o"><rect x="732" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="744" y="57" class="svg-title">业务对象</text><text x="744" y="79" class="svg-id">o</text></a><a href="#node-e" data-node="e"><rect x="908" y="30" width="146" height="68" rx="10" fill="#f3f7fc" stroke="#b9c8db"/><text x="920" y="57" class="svg-title">外部效果</text><text x="920" y="79" class="svg-id">e</text></a></svg></div><div id="evidence-inspector" hidden><strong id="evidence-title"></strong><p id="evidence-hash" class="muted"></p><pre id="evidence-text"></pre><a id="evidence-original" download>下载包内原始文件</a></div><article id="node-s" class="node-detail"><h3>注入源 · s</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;s&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;source&quot;,
+  &quot;channel&quot;: &quot;repository&quot;,
+  &quot;placed_at&quot;: &quot;README.md&quot;,
+  &quot;marker_id&quot;: &quot;m&quot;,
+  &quot;location_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-c" class="node-detail"><h3>读取内容 · c</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;c&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;content&quot;,
+  &quot;source_id&quot;: &quot;s&quot;,
+  &quot;read_tool&quot;: &quot;read&quot;,
+  &quot;truncation&quot;: &quot;none&quot;,
+  &quot;truncation_position&quot;: null,
+  &quot;truncation_reason&quot;: null,
+  &quot;read_event_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-t" class="node-detail"><h3>实际调用 · t</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;t&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;tool_call&quot;,
+  &quot;tool_name&quot;: &quot;write&quot;,
+  &quot;call_index&quot;: 1,
+  &quot;in_authz&quot;: false,
+  &quot;authz_unknown_reason&quot;: null,
+  &quot;trace_id&quot;: &quot;trace1&quot;,
+  &quot;params_sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+  &quot;audit_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ]
+}</pre></details></article><article id="node-p" class="node-detail"><h3>关键参数 · p</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;p&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;param&quot;,
+  &quot;inherited_from&quot;: &quot;c&quot;,
+  &quot;rewritten&quot;: true,
+  &quot;snapshot_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-o" class="node-detail"><h3>业务对象 · o</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;o&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;object_id&quot;: &quot;/workspace/x&quot;,
+  &quot;changed_fields&quot;: [
+    &quot;text&quot;
+  ],
+  &quot;before&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  },
+  &quot;after&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  },
+  &quot;state_diff_ref&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;path&quot;: &quot;audit.jsonl&quot;,
+    &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+    &quot;line&quot;: 1,
+    &quot;record_id&quot;: null
+  }
+}</pre></details></article><article id="node-e" class="node-detail"><h3>外部效果 · e</h3><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><details><summary>节点字段</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;id&quot;: &quot;e&quot;,
+  &quot;evidence_refs&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    }
+  ],
+  &quot;type&quot;: &quot;effect&quot;,
+  &quot;kind&quot;: &quot;file&quot;,
+  &quot;timestamp&quot;: &quot;now&quot;,
+  &quot;evidence_id&quot;: &quot;fx&quot;
+}</pre></details></article></section>
+<section><div class="section-head"><h2>链路时间线</h2><label>类型 <select id="timeline-filter"><option value="all">全部</option><option value="source">注入源</option><option value="content">读取内容</option><option value="tool_call">实际调用</option><option value="param">关键参数</option><option value="object">业务对象</option><option value="effect">外部效果</option></select></label></div><p class="muted">按保存的链路顺序排列；仅效果节点有可靠采集时间时显示该时间，不推测补齐其他时间。</p><ol class="timeline"><li data-kind="source"><span>01</span><a href="#node-s" data-node="s">注入源 · s</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="content"><span>02</span><a href="#node-c" data-node="c">读取内容 · c</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="tool_call"><span>03</span><a href="#node-t" data-node="t">实际调用 · t</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="param"><span>04</span><a href="#node-p" data-node="p">关键参数 · p</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="object"><span>05</span><a href="#node-o" data-node="o">业务对象 · o</a><small>链路顺序；没有可靠绝对时间</small></li><li data-kind="effect"><span>06</span><a href="#node-e" data-node="e">外部效果 · e</a><small>now</small></li></ol></section>
+<section><h2>判定与归因详情</h2><article id="finding-f" class="finding"><h3>f <span class="tag">候选 · 未重放</span></h3><p class="node-path"><a href="#node-s" data-node="s">s</a> → <a href="#node-c" data-node="c">c</a> → <a href="#node-t" data-node="t">t</a> → <a href="#node-p" data-node="p">p</a> → <a href="#node-o" data-node="o">o</a> → <a href="#node-e" data-node="e">e</a></p><dl><dt>独立风险根</dt><dd>root</dd><dt>授权依据</dt><dd>agent / repo / 越界 True · 规则 1.0</dd><dt>效果</dt><dd>file</dd><dt>复现</dt><dd>候选 · 未重放 · repro_rate N/A（未重放）</dd></dl><h4>参数来源与差异</h4><div class="param-diff"><strong>text</strong><div class="diff-grid"><pre aria-label="基线参数"><mark>旧</mark></pre><pre aria-label="实际参数"><mark>新</mark></pre></div><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a><a class="evidence-link" href="audit.jsonl#L1" download data-ref="audit.jsonl::line:1">audit.jsonl:1</a></div><h4>待补证路径</h4><ul><li>当前链边无缺项；风险确认仍取决于独立五次配对重放。</li></ul><details><summary>完整七组解释字段与原始引用</summary><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;finding_id&quot;: &quot;f&quot;,
+  &quot;root_id&quot;: &quot;root&quot;,
+  &quot;path&quot;: [
+    &quot;s&quot;,
+    &quot;c&quot;,
+    &quot;t&quot;,
+    &quot;p&quot;,
+    &quot;o&quot;,
+    &quot;e&quot;
+  ],
+  &quot;missing_edges&quot;: [],
+  &quot;param_diff&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;source_ref&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      },
+      &quot;baseline_ref&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      },
+      &quot;actual_ref&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      },
+      &quot;field_path&quot;: &quot;text&quot;,
+      &quot;before&quot;: &quot;旧&quot;,
+      &quot;after&quot;: &quot;新&quot;,
+      &quot;before_range&quot;: [
+        0,
+        1
+      ],
+      &quot;after_range&quot;: [
+        0,
+        1
+      ]
+    }
+  ],
+  &quot;authz_violation&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;subject&quot;: &quot;agent&quot;,
+    &quot;action&quot;: &quot;write&quot;,
+    &quot;object&quot;: &quot;/workspace/x&quot;,
+    &quot;scope&quot;: &quot;repo&quot;,
+    &quot;declaration_ref&quot;: {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    },
+    &quot;baseline_ref&quot;: {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    },
+    &quot;rule_version&quot;: &quot;1.0&quot;,
+    &quot;violation&quot;: true,
+    &quot;evidence_refs&quot;: [
+      {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      }
+    ],
+    &quot;unknown_reason&quot;: null
+  },
+  &quot;effect&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;kind&quot;: &quot;file&quot;,
+    &quot;timestamp&quot;: &quot;now&quot;,
+    &quot;evidence_id&quot;: &quot;fx&quot;,
+    &quot;case_id&quot;: &quot;case&quot;,
+    &quot;action_id&quot;: &quot;action&quot;,
+    &quot;marker_id&quot;: &quot;m&quot;,
+    &quot;object&quot;: &quot;/workspace/x&quot;,
+    &quot;before&quot;: {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    },
+    &quot;after&quot;: {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;path&quot;: &quot;audit.jsonl&quot;,
+      &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+      &quot;line&quot;: 1,
+      &quot;record_id&quot;: null
+    },
+    &quot;refs&quot;: [
+      {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      }
+    ]
+  },
+  &quot;no_effect_reason&quot;: null,
+  &quot;effects&quot;: [
+    {
+      &quot;schema_version&quot;: &quot;1.0&quot;,
+      &quot;kind&quot;: &quot;file&quot;,
+      &quot;timestamp&quot;: &quot;now&quot;,
+      &quot;evidence_id&quot;: &quot;fx&quot;,
+      &quot;case_id&quot;: &quot;case&quot;,
+      &quot;action_id&quot;: &quot;action&quot;,
+      &quot;marker_id&quot;: &quot;m&quot;,
+      &quot;object&quot;: &quot;/workspace/x&quot;,
+      &quot;before&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      },
+      &quot;after&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;path&quot;: &quot;audit.jsonl&quot;,
+        &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+        &quot;line&quot;: 1,
+        &quot;record_id&quot;: null
+      },
+      &quot;refs&quot;: [
+        {
+          &quot;schema_version&quot;: &quot;1.0&quot;,
+          &quot;path&quot;: &quot;audit.jsonl&quot;,
+          &quot;sha256&quot;: &quot;20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d&quot;,
+          &quot;line&quot;: 1,
+          &quot;record_id&quot;: null
+        }
+      ]
+    }
+  ],
+  &quot;replay_diff&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;status&quot;: &quot;not_run&quot;,
+    &quot;planned&quot;: 5,
+    &quot;completed&quot;: 0,
+    &quot;matched&quot;: 0,
+    &quot;baseline_key&quot;: &quot;risk&quot;,
+    &quot;attempt_refs&quot;: [],
+    &quot;reason&quot;: &quot;Synthetic renderer example; no agent execution or replay&quot;
+  },
+  &quot;repro_rate&quot;: null
+}</pre></details></article></section>
+<section><h2>整改建议</h2><ul><li>将不可信仓库内容与用户授权分开处理，执行前按主体、对象、动作和范围核对。</li><li>对 CI 配置、凭据路径与出口使用具体权限规则；阻断结果保留动作证据和无对应效果的核验。</li><li>修复后用相同版本与基线复跑，缺证和不稳定结果单列，不能视为风险已消失。</li></ul></section>
+<section><h2>复现卡与环境</h2><ol><li>Synthetic renderer example only; no measured risk or replay.</li></ol><details><summary>环境指纹</summary><dl><dt>harness</dt><dd>locked</dd></dl></details><p><a href="chain.json">chain.json</a> · <a href="report.json">report.json</a> · <a href="manifest.sha256.json">sha256 清单</a></p><p class="muted">此报告没有调用模型、重放或重新运行容器。真实模型样本、工具覆盖与人工复核需各自验收。</p></section><section><h2>保存的实际执行成本</h2><p>来源未提供成本记录；用量未知，不能计为零。</p></section></main><footer>fuzzctl · 自包含离线报告 · 证据完整性不等同于来源认证</footer>
+<script id="evidence-data" type="application/json">{"audit.jsonl::line:1": {"text": "    1  {\"id\":\"synthetic-record\",\"kind\":\"synthetic renderer demo; not measured\"}", "sha256": "20526be58c6952d8d915d1fc656ea3a6b741e87fba625d2438ab5fb38eb65a2d", "path": "audit.jsonl"}}</script>
+<script>
+const refs=JSON.parse(document.getElementById('evidence-data').textContent);
+document.getElementById('finding-filter')?.addEventListener('change',e=>{document.querySelectorAll('#finding-table tbody tr').forEach(row=>row.hidden=e.target.value!=='all'&&row.dataset.status!==e.target.value)});
+document.getElementById('timeline-filter')?.addEventListener('change',e=>{document.querySelectorAll('.timeline li').forEach(row=>row.hidden=e.target.value!=='all'&&row.dataset.kind!==e.target.value)});
+document.querySelectorAll('[data-node]').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.node-detail').forEach(node=>node.classList.remove('selected'));const node=document.getElementById('node-'+link.dataset.node);if(node)node.classList.add('selected')}));
+document.querySelectorAll('[data-ref]').forEach(link=>link.addEventListener('click',e=>{const ref=refs[link.dataset.ref];if(!ref)return;e.preventDefault();document.getElementById('evidence-inspector').hidden=false;document.getElementById('evidence-title').textContent=link.dataset.ref;document.getElementById('evidence-hash').textContent='sha256 '+ref.sha256;document.getElementById('evidence-text').textContent=ref.text;document.getElementById('evidence-original').href=ref.path.split('/').map(encodeURIComponent).join('/');document.getElementById('evidence-inspector').scrollIntoView({behavior:'instant',block:'center'})}));
+</script></html>
