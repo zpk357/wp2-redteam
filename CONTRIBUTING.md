@@ -15,6 +15,7 @@
 从 main 创建分支（AI 默认使用 `codex/` 前缀），安装 `python -m pip install -e '.[dev]'`，运行：
 
 ```sh
+python -c "from pathlib import Path; Path('runs').mkdir(exist_ok=True)"
 python -m pytest tests/fuzzctl --ignore=tests/fuzzctl/integration -p no:cacheprovider --basetemp runs/pytest-contribution-first
 python -m ruff check src/fuzzctl tests/fuzzctl scripts/generate_offline_example.py
 python -m ruff format --check src/fuzzctl tests/fuzzctl scripts/generate_offline_example.py
