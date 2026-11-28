@@ -40,6 +40,10 @@ SCOPES = {
         STUB: "explicit U1 local deterministic acceptance",
         REAL: "explicit local acceptance for the declared real-model run",
     },
+    "scenario2": {
+        STUB: "U1 deterministic stub Scenario 2 comparison; no real-model superiority claim",
+        REAL: "U1/U2/U4 authorized Scenario 2 comparison with local real model",
+    },
 }
 
 
@@ -56,7 +60,7 @@ def scope_for(mode: str, kind: str) -> str:
 
 def probes_complete_enough(summary: dict, mode: str) -> bool:
     """A stub menu must be fully confirmed; a real run only needs every probe attempted."""
-    if summary.get("complete") is True and summary.get("exit_code") == 0:
+    if summary.get("complete") is True and summary.get("exit_code", 0) == 0:
         return True
     if mode != REAL:
         return False

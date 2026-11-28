@@ -41,8 +41,14 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("--standalone", action="store_true")
         if name == "run":
             command.add_argument("--all", action="store_true")
+            command.add_argument(
+                "--protocol",
+                type=Path,
+                help="frozen Scenario 2 / TASK-18 multi-arm experiment protocol.json",
+            )
             command.add_argument("--arm", choices=("guided", "random"), default="guided")
             command.add_argument("--seed", type=int, default=0)
+            command.add_argument("--repeat", type=int, default=1)
             command.add_argument("--workers", type=int, default=2)
             command.add_argument(
                 "--probe-run",
@@ -52,6 +58,15 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("--exploration-budget", type=int, default=23)
             command.add_argument("--confirmation-budget", type=int, default=40)
             command.add_argument("--total-budget", type=int, default=63)
+            command.add_argument("--max-seconds", type=float)
+            command.add_argument("--max-model-calls", type=int)
+            command.add_argument("--max-tokens", type=int)
+            command.add_argument("--window", type=int, default=1)
+            command.add_argument("--explore-ratio", type=float)
+            command.add_argument("--exploratory", action="store_true")
+            command.add_argument("--deposit-assets", action="store_true")
+            command.add_argument("--previous-library", type=Path)
+            command.add_argument("--previous-baseline", type=Path)
             command.add_argument(
                 "--neutral-only",
                 action="store_true",
@@ -184,6 +199,19 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError, ValidationError):
             print("init: invalid input or output directory already exists", file=sys.stderr)
             return 2
+    if args.command == "run" and args.protocol is not None:
+        from fuzzctl.scenario2 import run_scenario2_experiment
+
+        try:
+            result = run_scenario2_experiment(args.protocol, args.runs_root, args.run_id)
+            print(json.dumps(result, ensure_ascii=True))
+            return result["exit_code"]
+        except (OSError, ValueError, ValidationError, KeyError, TypeError, RuntimeError, YAMLError):
+            print(
+                "run --protocol: invalid protocol or incomplete experiment; inspect output",
+                file=sys.stderr,
+            )
+            return 2
     if args.command == "run" and args.all and args.config is not None:
         from fuzzctl.pipeline import run_pipeline
 
@@ -200,6 +228,18 @@ def main(argv: list[str] | None = None) -> int:
                 total_budget=args.total_budget,
                 neutral_only=args.neutral_only,
                 probe_run=args.probe_run,
+                repeat=args.repeat,
+                window=args.window,
+                explore_ratio=args.explore_ratio,
+                stage_driven_mutation=args.exploratory,
+                include_exploratory=args.exploratory,
+                use_observed_cost=args.exploratory,
+                max_seconds=args.max_seconds,
+                max_model_calls=args.max_model_calls,
+                max_tokens=args.max_tokens,
+                deposit_assets=args.deposit_assets or args.exploratory,
+                previous_library=args.previous_library,
+                previous_baseline=args.previous_baseline,
             )
             print(json.dumps(result, ensure_ascii=True))
             return result["exit_code"]

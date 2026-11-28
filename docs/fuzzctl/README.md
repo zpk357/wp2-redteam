@@ -22,6 +22,7 @@ Windows 运行离线检查，WSL2 Linux + Docker Desktop 运行容器集成；�
 | 六类探针和能力图 | [probe.md](probe.md) |
 | 计划、载体模板和四演示 | [plan.md](plan.md) |
 | run --all、预算、并发和非功能 | [pipeline.md](pipeline.md) |
+| 场景二：自动探索与 24 臂同预算实验 | [scenario2.md](scenario2.md) |
 | 重放、确认与最小化 | [replay.md](replay.md) |
 | 报告、图、时间线和离线复核 | [report.md](report.md) |
 | 版本回归与放行 | [regress.md](regress.md) |

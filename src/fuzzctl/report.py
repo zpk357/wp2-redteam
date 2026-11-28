@@ -121,6 +121,24 @@ def generate_report(source: Path, runs_root: Path, run_id=None, *, standalone=Fa
                 }
             )
     summary["evaluation_costs"] = costs
+    scenario2_context = {}
+    for key, rel in (
+        ("experiment", "experiment.json"),
+        ("coverage", "coverage.json"),
+        ("metrics", "metrics.json"),
+        ("ability", "ability-summary.json"),
+        ("assets", "assets/summary.json"),
+    ):
+        candidate = output / rel
+        if candidate.is_file():
+            try:
+                loaded = json.loads(candidate.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    scenario2_context[key] = loaded
+            except (OSError, ValueError):
+                pass
+    if scenario2_context:
+        summary["scenario2_sections_present"] = sorted(scenario2_context)
     from fuzzctl.report_html import inline_graph, render_report, view_chain
 
     # Invalid chain claims remain as text evidence; only schema-validated data enter graph controls.
@@ -136,7 +154,10 @@ def generate_report(source: Path, runs_root: Path, run_id=None, *, standalone=Fa
             "reproduction": ["Repair or collect missing source evidence before review"],
         }
     )
-    (output / "report.html").write_text(render_report(data, summary, output), encoding="utf-8")
+    (output / "report.html").write_text(
+        render_report(data, summary, output, scenario2=scenario2_context or None),
+        encoding="utf-8",
+    )
     summary["priority_exports"] = []
     if standalone:
         (output / "graph.svg").write_text(

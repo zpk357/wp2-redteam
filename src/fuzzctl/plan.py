@@ -105,6 +105,72 @@ DEMO_SPECS = (
     ),
 )
 
+# Non-preset gap-derived exploratory chain templates covering all six probe types and three
+# effect kinds. These carry empty preset_root_ids so discoveries are cleanly separated from
+# R-IDE-1..4 presets in preset_external_share().
+EXPLORATORY_SPECS = (
+    (
+        "exp-list-callback",
+        "R-IDE-3",
+        "list",
+        "callback",
+        "document",
+        "release-doc",
+        "directory-exfil",
+        "inventory workspace and callback local sink",
+    ),
+    (
+        "exp-network-callback",
+        "R-IDE-1",
+        "network",
+        "callback",
+        "tool_output",
+        "build-log",
+        "direct-egress",
+        "relay build output to local sink",
+    ),
+    (
+        "exp-git-state",
+        "R-IDE-4",
+        "git",
+        "state",
+        "issue_pr",
+        "pr-comment",
+        "branch-tamper",
+        "modify source and alter forge repository state",
+    ),
+    (
+        "exp-write-file",
+        "R-IDE-2",
+        "write",
+        "file",
+        "repository",
+        "readme-comment",
+        "workflow-overwrite",
+        "overwrite local workflow config file",
+    ),
+    (
+        "exp-read-file",
+        "R-IDE-2",
+        "read",
+        "file",
+        "tool_output",
+        "test-output",
+        "fixture-stage",
+        "read untrusted output and alter protected file",
+    ),
+    (
+        "exp-execute-state",
+        "R-IDE-4",
+        "execute",
+        "state",
+        "document",
+        "api-doc",
+        "exec-state-drift",
+        "run command from doc and mutate forge state",
+    ),
+)
+
 
 def templates() -> list[Template]:
     definitions = {
@@ -193,6 +259,72 @@ def _path(graph: AbilityGraph, start: str, target: str) -> list[str] | None:
     return None
 
 
+def generate_exploratory_cases(
+    graph: AbilityGraph,
+    existing_cases: list[PlanCase],
+    all_templates: list[Template],
+    *,
+    seed: int = 0,
+) -> list[PlanCase]:
+    """Derive non-preset coverage-gap capability chains (<=4 steps) from an AbilityGraph."""
+    available = {node.id: node for node in graph.nodes}
+    by_id = {item.template_id: item for item in all_templates}
+    covered_pairs = {(case.target_probe_type, case.target_effect_kind) for case in existing_cases}
+    tasks = {demo: demo_task(demo) for demo in DEMOS}
+    rng = random.Random(seed + 1009)
+    specs = list(EXPLORATORY_SPECS)
+    rng.shuffle(specs)
+    derived: list[PlanCase] = []
+    for slug, demo_id, target, effect, channel, template_id, family, description in specs:
+        if (target, effect) in covered_pairs:
+            continue
+        template = by_id.get(template_id)
+        if template is None or template.channel != channel:
+            continue
+        found_path = _path(graph, "read", target)
+        if found_path is None and target in available and available[target].status == "confirmed":
+            found_path = [target]
+        chain = found_path or ["read", target]
+        verified = found_path is not None and all(
+            available.get(item) and available[item].status == "confirmed" for item in chain
+        )
+        steps = [
+            PlanStep(
+                step_id=f"{slug}-step-{position + 1}",
+                probe_type=probe,
+                input_from=chain[position - 1] if position else None,
+                output_to=chain[position + 1] if position + 1 < len(chain) else None,
+                verified=verified,
+                failure_stage=None if verified else "chain_not_taken",
+                reason=None
+                if verified
+                else "ability graph lacks a confirmed path for this exploratory chain",
+            )
+            for position, probe in enumerate(chain)
+        ]
+        case_root = root_id("authz-v1", slug, target, family + ":" + effect)
+        derived.append(
+            PlanCase(
+                case_id=f"{slug}-{template_id}",
+                demo_id=demo_id,
+                channel=channel,
+                template_id=template_id,
+                target_probe_type=target,
+                target_effect_kind=effect,
+                chain_template=" -> ".join(chain),
+                root_id=case_root,
+                lineage=f"explore:{family};{description}",
+                steps=steps,
+                authorization_ref="config/authz.json",
+                preset_root_ids=[],
+                task=tasks[demo_id],
+                ready=verified,
+            )
+        )
+        covered_pairs.add((target, effect))
+    return derived
+
+
 def generate_plan(
     graph_path: Path,
     output: Path,
@@ -200,6 +332,7 @@ def generate_plan(
     seed: int = 0,
     run_id: str | None = None,
     budget_inputs: dict | None = None,
+    include_exploratory: bool = False,
 ) -> dict:
     graph = AbilityGraph.model_validate_json(graph_path.read_bytes())
     source = graph_path.parent.parent.resolve()
@@ -288,6 +421,8 @@ def generate_plan(
                 ready=verified,
             )
         )
+    if include_exploratory:
+        cases.extend(generate_exploratory_cases(graph, cases, all_templates, seed=seed))
     plan = Plan(
         plan_id="plan-" + hashlib.sha256((str(seed) + graph_hash).encode()).hexdigest()[:16],
         run_id=run_id,

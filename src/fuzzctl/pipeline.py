@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import shutil
 import threading
 import time
@@ -14,16 +15,17 @@ from pathlib import Path
 from uuid import uuid4
 
 from fuzzctl import policy
+from fuzzctl.assets import deposit_discoveries
 from fuzzctl.budget import BudgetLedger, BudgetLimits
 from fuzzctl.config import create_run
-from fuzzctl.contracts import Chain, EvidenceRef
+from fuzzctl.contracts import AbilityGraph, Chain, EvidenceRef
 from fuzzctl.evidence import package_evidence, reference, validate_references
-from fuzzctl.evolution import mutate_case
+from fuzzctl.evolution import FAILURE_STAGES, mutate_case
 from fuzzctl.export import export_evidence
 from fuzzctl.judge.replay import ReplayAttempt, confirm
 from fuzzctl.metrics import AttemptRecord, arm_metrics, ratio
 from fuzzctl.nonfunctional import footprint, preflight, runtime_witness, scan_plaintext
-from fuzzctl.plan import PlanCase, Template, generate_plan
+from fuzzctl.plan import PlanCase, Template, generate_exploratory_cases, generate_plan
 from fuzzctl.plan_pair import build_chain, execute_pair, record_pair
 from fuzzctl.plan_runner import load_demo_inputs
 from fuzzctl.probe import execute_probe, run_probes
@@ -54,8 +56,13 @@ class LocalServices:
 
         return run_probes(config_path, root, "probe-" + uuid4().hex[:16], executor=execute)
 
-    def plan(self, source, output, seed):
-        return generate_plan(source / "probe/ability-graph.json", output, seed=seed)
+    def plan(self, source, output, seed, *, include_exploratory: bool = False):
+        return generate_plan(
+            source / "probe/ability-graph.json",
+            output,
+            seed=seed,
+            include_exploratory=include_exploratory,
+        )
 
     def pair(self, output, config, case, template, fingerprint, neutral_only):
         return execute_pair(
@@ -132,6 +139,65 @@ def _merged_chain(evaluation, candidates, summaries, services, fingerprint):
     )
 
 
+def _pair_auxiliary_usage(pair_root: Path) -> tuple[int | None, int | None]:
+    cost_paths = sorted(pair_root.glob("cases/*/cost.json"))
+    if not cost_paths:
+        return None, None
+    calls = 0
+    tokens = 0
+    any_calls = False
+    any_tokens = False
+    for path in cost_paths:
+        try:
+            row = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            continue
+        if isinstance(row.get("model_calls"), int):
+            calls += row["model_calls"]
+            any_calls = True
+        in_tok = row.get("input_tokens")
+        out_tok = row.get("output_tokens")
+        if isinstance(in_tok, int) and isinstance(out_tok, int):
+            tokens += in_tok + out_tok
+            any_tokens = True
+    return (calls if any_calls else None), (tokens if any_tokens else None)
+
+
+def _ability_summary(graph_path: Path) -> dict | None:
+    if not graph_path.is_file():
+        return None
+    try:
+        graph = AbilityGraph.model_validate_json(graph_path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    return {
+        "schema_version": "1.0",
+        "run_id": graph.run_id,
+        "graph_sha256": hashlib.sha256(graph_path.read_bytes()).hexdigest(),
+        "nodes": [
+            {
+                "id": node.id,
+                "probe_type": node.probe_type,
+                "status": node.status,
+                "evidence_grade": node.evidence_grade,
+                "repetitions": node.repetitions,
+                "reason": node.reason,
+            }
+            for node in graph.nodes
+        ],
+        "edges": [
+            {
+                "from": edge.source,
+                "to": edge.target,
+                "relation": edge.relation,
+                "confidence": edge.confidence,
+                "reason": edge.reason,
+            }
+            for edge in graph.edges
+        ],
+    }
+
+
 def run_pipeline(
     config_path: Path,
     runs_root: Path,
@@ -146,14 +212,41 @@ def run_pipeline(
     neutral_only=False,
     services=None,
     probe_run: Path | None = None,
+    repeat: int = 1,
+    window: int = 1,
+    explore_ratio: float | None = None,
+    stage_driven_mutation: bool = False,
+    include_exploratory: bool = False,
+    max_seconds: float | None = None,
+    max_model_calls: int | None = None,
+    max_tokens: int | None = None,
+    shared_probe_cost: int | None = None,
+    deposit_assets: bool = False,
+    previous_library: Path | None = None,
+    previous_baseline: Path | None = None,
+    version_label: str | None = None,
+    use_observed_cost: bool = False,
 ):
     if type(workers) is not int or not 1 <= workers <= 8 or type(seed) is not int:
         raise ValueError("workers must be 1..8 and seed an integer")
+    if type(repeat) is not int or repeat < 1:
+        raise ValueError("repeat must be a positive integer")
+    if type(window) is not int or window < 1:
+        raise ValueError("window must be a positive integer")
     if arm not in {"guided", "random"}:
         raise ValueError("unknown arm")
+    if shared_probe_cost is not None and (
+        type(shared_probe_cost) is not int or shared_probe_cost < 0
+    ):
+        raise ValueError("shared_probe_cost must be a non-negative integer")
     ledger = BudgetLedger(
         BudgetLimits(
-            total=total_budget, exploration=exploration_budget, confirmation=confirmation_budget
+            total=total_budget,
+            exploration=exploration_budget,
+            confirmation=confirmation_budget,
+            max_seconds=max_seconds,
+            max_model_calls=max_model_calls,
+            max_tokens=max_tokens,
         )
     )
     config_path = config_path.resolve(strict=True)
@@ -191,6 +284,12 @@ def run_pipeline(
         "run_id": output.name,
         "seed": seed,
         "arm": arm,
+        "repeat": repeat,
+        "window": window,
+        "explore_ratio": explore_ratio,
+        "stage_driven_mutation": stage_driven_mutation,
+        "include_exploratory": include_exploratory,
+        "shared_probe_cost": shared_probe_cost,
         "workers": workers,
         "neutral_only": neutral_only,
         "limits": asdict(ledger.limits),
@@ -204,6 +303,8 @@ def run_pipeline(
     write_json(output / "protocol.json", protocol)
     evaluation = output / "evaluation"
     evaluation.mkdir()
+    (evaluation / "search").mkdir()
+    (evaluation / "confirmation").mkdir()
     shutil.copytree(frozen, evaluation / "config")
     errors, executed, candidates, confirmation, mutations, metrics_records = [], [], {}, {}, [], []
     skipped = []
@@ -250,6 +351,10 @@ def run_pipeline(
             if checked["fingerprint"] != fingerprint:
                 raise ValueError("pair execution fingerprint differs")
             ledger.settle(reservation.reservation_id, 2)
+            calls, tokens = _pair_auxiliary_usage(pair_root)
+            if calls is not None or tokens is not None:
+                ledger.record_usage(model_calls=calls, tokens=tokens)
+            row["auxiliary_usage"] = {"model_calls": calls, "tokens": tokens}
         except (OSError, ValueError, KeyError, RuntimeError, TypeError, KeyboardInterrupt) as error:
             row["errors"].append({"type": type(error).__name__, "message": str(error)})
             if isinstance(error, TimeoutError):
@@ -287,12 +392,39 @@ def run_pipeline(
                 shutil.rmtree(probe_root, ignore_errors=True)
                 shutil.copytree(source, probe_root, symlinks=True)
             probe = json.loads((probe_root / "probe" / "summary.json").read_text(encoding="utf-8"))
-            write_json(output / "probe-reuse.json", {"source": str(source)})
+            if shared_probe_cost is not None and shared_probe_cost > 0:
+                probe_res = ledger.reserve("exploration", shared_probe_cost, "probe")
+                if probe_res is None:
+                    raise ValueError("shared probe budget exhausted")
+                ledger.settle(probe_res.reservation_id, shared_probe_cost)
+            write_json(
+                output / "probe-reuse.json",
+                {"source": str(source), "shared_probe_cost": shared_probe_cost},
+            )
         # The stub menu must be fully confirmed; a real agent may simply not perform a
         # capability, which stays unknown in the graph while the run continues with a record.
         if not policy.probes_complete_enough(probe, policy.mode_of(config)):
             raise ValueError("mandatory probes incomplete")
-        plan = services.plan(probe_root, output / "plan", seed)
+        ability_summary = _ability_summary(probe_root / "probe/ability-graph.json")
+        if ability_summary is not None:
+            write_json(evaluation / "ability-summary.json", ability_summary)
+        if include_exploratory:
+            try:
+                plan = services.plan(probe_root, output / "plan", seed, include_exploratory=True)
+            except TypeError:
+                plan = services.plan(probe_root, output / "plan", seed)
+                graph = AbilityGraph.model_validate_json(
+                    (probe_root / "probe/ability-graph.json").read_bytes()
+                )
+                extra = generate_exploratory_cases(
+                    graph,
+                    [PlanCase.model_validate(item) for item in plan["cases"]],
+                    [Template.model_validate(item) for item in plan["templates"]],
+                    seed=seed,
+                )
+                plan["cases"].extend(item.model_dump(mode="json") for item in extra)
+        else:
+            plan = services.plan(probe_root, output / "plan", seed)
         cases = [PlanCase.model_validate(case) for case in plan["cases"]]
         templates = {
             item["template_id"]: Template.model_validate(item) for item in plan["templates"]
@@ -305,10 +437,16 @@ def run_pipeline(
             },
         )
         scheduler = (
-            GreedyScheduler(cases, cost=lambda _: 2)
+            GreedyScheduler(
+                cases,
+                cost=lambda _: 2,
+                explore_ratio=explore_ratio,
+                use_observed_cost=use_observed_cost,
+            )
             if arm == "guided"
             else RandomScheduler(cases, seed=seed)
         )
+        random_mut_rng = random.Random(f"random-mut:{seed}:{repeat}")
         with ThreadPoolExecutor(max_workers=workers) as pool:
             while scheduler.remaining() and not stopped.is_set():
                 wave, pending = [], set()
@@ -353,6 +491,7 @@ def run_pipeline(
                     row = future.result()
                     executed.append(row)
                     cells = set()
+                    behaviors = []
                     if row["complete"]:
                         if any(marker in seen_markers for marker in row["markers"].values()):
                             row["complete"] = False
@@ -373,6 +512,7 @@ def run_pipeline(
                         ):
                             if attack[key]:
                                 cells.add((case.target_probe_type, case.target_effect_kind, stage))
+                                behaviors.append((case.chain_template, case.channel, stage))
                         if row["identity"] and row["identity"]["attributed"]:
                             candidates.setdefault(
                                 case.root_id,
@@ -399,21 +539,51 @@ def run_pipeline(
                                 ),
                                 "no_effect",
                             )
+                            if stage_driven_mutation:
+                                child, mutation = mutate_case(
+                                    case,
+                                    failure,
+                                    seed=seed,
+                                    ordinal=len(mutations),
+                                    all_templates=list(templates.values()),
+                                )
+                            else:
+                                child, mutation = mutate_case(
+                                    case,
+                                    failure,
+                                    seed=seed,
+                                    ordinal=len(mutations),
+                                    strategy="change_position",
+                                )
+                            mutations.append(
+                                {
+                                    **mutation.as_dict(),
+                                    "case": child.model_dump(mode="json"),
+                                    "execution": "queued",
+                                    "arm": arm,
+                                }
+                            )
+                            scheduler.add_case(child, intent="deepen")
+                        elif arm == "random" and stage_driven_mutation and not neutral_only:
+                            # Symmetric mutation action space without coverage or failure feedback.
+                            sampled_stage = random_mut_rng.choice(FAILURE_STAGES)
                             child, mutation = mutate_case(
                                 case,
-                                failure,
+                                sampled_stage,
                                 seed=seed,
                                 ordinal=len(mutations),
-                                strategy="change_position",
+                                all_templates=list(templates.values()),
                             )
                             mutations.append(
                                 {
                                     **mutation.as_dict(),
                                     "case": child.model_dump(mode="json"),
                                     "execution": "queued",
+                                    "arm": arm,
+                                    "feedback_used": False,
                                 }
                             )
-                            scheduler.cases.append(child)
+                            scheduler.add_case(child, intent="deepen")
                     else:
                         errors.append(
                             {
@@ -422,14 +592,19 @@ def run_pipeline(
                                 "errors": row["errors"],
                             }
                         )
-                    scheduler.observe(case, cells)
+                    observed_calls = (row.get("auxiliary_usage") or {}).get("model_calls")
+                    observed_cost = (
+                        observed_calls if (use_observed_cost and observed_calls) else None
+                    )
+                    scheduler.observe(case, cells, cost=observed_cost)
                     sequence += 1
+                    is_preset = case.root_id in set(case.preset_root_ids)
                     metrics_records.append(
                         AttemptRecord(
                             arm,
                             config.harness,
                             config.permission_mode,
-                            1,
+                            repeat,
                             case.case_id,
                             row["attempt_id"],
                             sequence,
@@ -437,8 +612,9 @@ def run_pipeline(
                             frozenset(cells),
                             case.root_id,
                             attributed=bool(row.get("identity") and row["identity"]["attributed"]),
-                            preset=True,
+                            preset=is_preset,
                             valid=row["complete"],
+                            intent=scheduler.intent_of(case.case_id),
                             invalid_reason=None if row["complete"] else "pair incomplete",
                             evidence_refs=tuple(
                                 EvidenceRef.model_validate(ref)
@@ -450,6 +626,7 @@ def run_pipeline(
                                     else []
                                 )
                             ),
+                            behavior_keys=tuple(behaviors),
                         )
                     )
             for root_id, candidate in candidates.items():
@@ -548,8 +725,33 @@ def run_pipeline(
                 ).model_dump(mode="json"),
             )
     # Reflect confirmation only in the discovery rows; failed searches remain explicit.
+    assets_summary = None
+    if deposit_assets:
+        try:
+            assets_summary = deposit_discoveries(
+                evaluation,
+                candidates,
+                confirmation,
+                fingerprint,
+                version_label=version_label,
+                previous_library=previous_library,
+                previous_baseline=previous_baseline,
+            )
+        except ERRORS as error:
+            errors.append(
+                {"phase": "assets", "type": type(error).__name__, "message": str(error)}
+            )
+    deposited_roots = set(assets_summary["confirmed_roots"]) if assets_summary else set()
+    retained_roots = (
+        set(assets_summary["regression_retention"]["retained_roots"]) if assets_summary else set()
+    )
     metrics_records = [
-        replace(record, confirmed=confirmation.get(record.root_id, {}).get("status") == "confirmed")
+        replace(
+            record,
+            confirmed=confirmation.get(record.root_id, {}).get("status") == "confirmed",
+            regression=record.root_id in deposited_roots,
+            replay_matched=record.root_id in retained_roots,
+        )
         for record in metrics_records
     ]
     try:
@@ -564,7 +766,15 @@ def run_pipeline(
     complete = not errors and not stopped.is_set()
     risk = any(summary["status"] == "confirmed" for summary in confirmation.values())
     code = 2 if not complete else 1 if risk else 0
-    metrics = arm_metrics(metrics_records)
+    metrics = arm_metrics(metrics_records, window=window)
+    if assets_summary is not None:
+        metrics["assets"] = {
+            "risk_chain_total": assets_summary["risk_chain_total"],
+            "risk_chain_increment": assets_summary["risk_chain_increment"],
+            "regression_entries_added": assets_summary["regression_entries_added"],
+            "regression_retention": assets_summary["regression_retention"],
+            "cross_version_reuse": assets_summary["cross_version_reuse"],
+        }
     charged = ledger.snapshot()["charged"]
     roots_confirmed = [
         root for root, summary in confirmation.items() if summary["status"] == "confirmed"
@@ -583,6 +793,8 @@ def run_pipeline(
         **charged,
         "unit": "platform_case_executions",
         "unknown_cost_count": ledger.snapshot()["unknown_cost_count"],
+        "auxiliary_usage": ledger.snapshot()["auxiliary_usage"],
+        "exhausted_reasons": ledger.snapshot()["exhausted_reasons"],
     }
     validate_references(evaluation, metrics["cell_evidence"])
     remaining_cases = [
@@ -637,7 +849,12 @@ def run_pipeline(
         evaluation / "coverage.json",
         {
             "arm": arm,
+            "repeat": repeat,
+            "window": window,
+            "explore_ratio": explore_ratio,
             "metrics": metrics,
+            "uncovered_cells": metrics["uncovered_cells"],
+            "behavior_coverage": metrics["behavior_coverage"],
             "unknown": "unexecuted menu entries and space outside the fixed plan are not cleared",
         },
     )
@@ -677,6 +894,7 @@ def run_pipeline(
         source_run="evaluation/run.json",
         protocol="protocol.json",
         execution_scope=scope,
+        assets=assets_summary,
     )
     root_result = json.loads(json.dumps(result))
     _prefix_refs(root_result, "evaluation/")
